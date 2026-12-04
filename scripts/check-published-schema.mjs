@@ -55,6 +55,8 @@ function checkPages(siteDir) {
   if (!index.includes('id="open-agent-spend-attribution-oasa-specification"')) {
     fail('root is not the specification');
   }
+  if (!index.includes('href="agent-record/"')) fail('root does not link the agent record');
+  if (!index.includes('>Agent record</a>')) fail('root navigation is missing the agent record');
   const indexVersions = versionBar(index);
   if (!indexVersions.includes('href="spec/v0.1.2/"')) fail('root does not link /spec/v0.1.2/');
   if (!indexVersions.includes('href="spec/v0.1.1/"')) fail('root does not link /spec/v0.1.1/');
@@ -114,6 +116,16 @@ function checkPages(siteDir) {
   }
   if (guide.includes('Meridian')) fail('best-practices page names Meridian');
 
+  const record = readPage(siteDir, join('agent-record', 'index.html'));
+  if (!record.includes('id="the-agent-record"')) fail('agent record page is missing its heading');
+  if (!record.includes('id="1-why-the-agent-record-matters"')) fail('agent record contents link has no heading');
+  if (!record.includes('<p class="byline">Brian Diamond</p>')) fail('agent record page is missing the byline');
+  if (!record.includes('Creative Commons Attribution 4.0 license (CC BY 4.0)')) {
+    fail('agent record page is missing the license footer');
+  }
+  if (!record.includes('href="https://oasaspec.org/agent-record"')) fail('agent record canonical is wrong');
+  if (record.includes('Meridian')) fail('agent record page names Meridian');
+
   const focus = readPage(siteDir, join('focus-mapping', 'index.html'));
   if (!focus.includes('id="oasa--focus-14-mapping"')) fail('FOCUS mapping page is missing its heading');
   if (focus.includes('Meridian')) fail('FOCUS mapping page names Meridian');
@@ -122,13 +134,13 @@ function checkPages(siteDir) {
   if (!contributing.includes('href="mailto:hello@onaro.io"')) fail('contributing page is missing the contact address');
   if (!contributing.includes('id="contributing"')) fail('contributing page is missing its heading');
 
-  for (const page of [guide, focus, contributing]) {
+  for (const page of [guide, record, focus, contributing]) {
     if (!page.includes('OASA is maintained by <a href="https://www.onaro.io/">Onaro</a>.')) {
       fail('a page is missing the maintainer footer');
     }
     if (!page.includes('>OASA</a>')) fail('a page is missing the OASA mark');
   }
-  if (!process.exitCode) console.log('ok   spec, prior versions, guide, FOCUS mapping, and contributing');
+  if (!process.exitCode) console.log('ok   spec, prior versions, guides, FOCUS mapping, and contributing');
 }
 
 async function fetchPublished(url) {

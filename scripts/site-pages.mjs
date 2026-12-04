@@ -72,6 +72,13 @@ const PAGES = [
     title: 'Attributing agent spend',
   },
   {
+    source: 'docs/guides/agent-record.md',
+    pathname: '/agent-record/',
+    nav: 'record',
+    title: 'The Agent Record',
+    canonical: 'https://oasaspec.org/agent-record',
+  },
+  {
     source: 'docs/focus-mapping.md',
     pathname: '/focus-mapping/',
     nav: 'focus',
@@ -88,6 +95,7 @@ const PAGES = [
 const NAV = [
   { id: 'spec', href: '/spec/', label: 'Specification' },
   { id: 'guide', href: '/guides/attribution-best-practices/', label: 'Best practices' },
+  { id: 'record', href: '/agent-record/', label: 'Agent record' },
   { id: 'focus', href: '/focus-mapping/', label: 'FOCUS mapping' },
   { id: 'contributing', href: '/contributing/', label: 'Contributing' },
 ];
@@ -177,10 +185,23 @@ function versionHtml(page) {
 }
 
 function canonicalUrl(page) {
+  if (page.canonical) return page.canonical;
   if (page.spec && ROOT_REDIRECT_URL) {
     return page.pinned ? 'https://www.onaro.io/spec/v0.1.3' : ROOT_REDIRECT_URL;
   }
   return `https://oasaspec.org${page.pathname}`;
+}
+
+function splitFrontMatter(markdown) {
+  const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  if (!match) return { meta: {}, body: markdown };
+  const meta = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const cut = line.indexOf(':');
+    if (cut === -1) continue;
+    meta[line.slice(0, cut).trim()] = line.slice(cut + 1).trim();
+  }
+  return { meta, body: match[2] };
 }
 
 function specRevision(version) {
@@ -206,12 +227,17 @@ function specAt(rev) {
 }
 
 function renderDocument(page, markdown = readFileSync(join(ROOT, page.source), 'utf8')) {
-  const article = renderMarkdown(markdown, page.source, page.pathname);
+  const { meta, body } = splitFrontMatter(markdown);
+  const article = renderMarkdown(body, page.source, page.pathname);
   const nav = NAV.map((item) => {
     const current = item.id === page.nav ? ' aria-current="page"' : '';
     return `<a href="${relativeUrl(page.pathname, item.href)}"${current}>${item.label}</a>`;
   }).join('\n');
   const versions = page.spec ? versionHtml(page) : '';
+  const homeGuide = page.pathname === '/'
+    ? `<p class="site-guide"><a href="${relativeUrl(page.pathname, '/agent-record/')}">The Agent Record</a></p>\n`
+    : '';
+  const byline = meta.author ? `<p class="byline">${escapeHtml(meta.author)}</p>\n` : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -231,7 +257,7 @@ ${nav}
 </header>
 <main>
 ${versions}
-${article}
+${homeGuide}${byline}${article}
 </main>
 <footer>
 <p>OASA is maintained by <a href="https://www.onaro.io/">Onaro</a>.</p>
@@ -362,6 +388,9 @@ footer {
   font-size: 0.9rem;
 }
 .date { white-space: nowrap; }
+.byline, .site-guide {
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
 `;
 
 export function writePages(siteDir) {

@@ -2,7 +2,7 @@
 
 GitHub Pages publishes this repository as the OASA site. The JSON Schema files are served at the URLs in their `$id` fields. Each file is placed at the path of its `$id`, so `schema/oasa-record.schema.json` is served at `https://oasaspec.org/schema/0.1/oasa-record.schema.json` and `schema/0.1.3/oasa-record.schema.json` is served at `https://oasaspec.org/schema/0.1.3/oasa-record.schema.json`. GitHub Pages sends `Content-Type: application/json` for `.json` files. A charset parameter may follow the media type.
 
-`/` and `/spec/` render the current specification. `/spec/v0.1.3/` is the pinned copy of that text. `/spec/v0.1.2/` and `/spec/v0.1.1/` are rendered from the commits of those versions (`v0.1.3` is the only git tag; 0.1.2 is `43d1d10`, 0.1.1 is `072a065`). The best-practices guide is at `/guides/attribution-best-practices/`, the FOCUS mapping at `/focus-mapping/`, and the contributing page at `/contributing/`. The page mark is OASA. The footer says the specification is maintained by Onaro.
+`/` and `/spec/` render the current specification. `/spec/v0.1.3/` is the pinned copy of that text. `/spec/v0.1.2/` and `/spec/v0.1.1/` are rendered from the commits of those versions (`v0.1.3` is the only git tag; 0.1.2 is `43d1d10`, 0.1.1 is `072a065`). The best-practices guide is at `/guides/attribution-best-practices/`, The Agent Record is at `/agent-record/`, the FOCUS mapping is at `/focus-mapping/`, and the contributing page is at `/contributing/`. The page mark is OASA. The footer says the specification is maintained by Onaro.
 
 Version 0.1 was never committed and has no tag, so this site does not publish `/spec/v0.1/`.
 
