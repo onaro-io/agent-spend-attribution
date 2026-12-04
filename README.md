@@ -49,11 +49,12 @@ Mapping tables were verified against upstream documentation on 2026-09-15. OpenT
 
 Pinned version URLs do not change. `https://oasaspec.org/` renders the current specification. Version 0.1 was not committed in this repository, so its HTML remains on `www.onaro.io` until that text is added here.
 
-Schema files are served at their `$id` URLs, including `https://oasaspec.org/schema/0.1/oasa-record.schema.json` and `https://oasaspec.org/schema/0.1.3/oasa-record.schema.json`. The same site renders this specification, the [best-practices guide](docs/guides/attribution-best-practices.md), the [FOCUS mapping](docs/focus-mapping.md), and [Contributing](docs/contributing.md). DNS, the other-domain forwards, and the `www.onaro.io` redirects are in [Schema hosting](docs/schema-hosting.md).
+Schema files are served at their `$id` URLs, including `https://oasaspec.org/schema/0.1/oasa-record.schema.json` and `https://oasaspec.org/schema/0.1.3/oasa-record.schema.json`. The same site renders this specification, the [best-practices guide](docs/guides/attribution-best-practices.md), [The Agent Record](docs/guides/agent-record.md), the [FOCUS mapping](docs/focus-mapping.md), and [Contributing](docs/contributing.md). DNS, the other-domain forwards, and the `www.onaro.io` redirects are in [Schema hosting](docs/schema-hosting.md).
 
 ## Guides
 
 - [Attributing agent spend](docs/guides/attribution-best-practices.md) — which identity to use, the tag keys, what never goes in a tag, how to record provenance, and, for each platform, what to configure and what the bill can attribute.
+- [The Agent Record](docs/guides/agent-record.md) — best practices for owning and accounting for AI agents. Published at [oasaspec.org/agent-record](https://oasaspec.org/agent-record). Brian Diamond, CC BY 4.0.
 
 ## Implementations
 
