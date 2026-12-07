@@ -504,7 +504,7 @@ Verified against upstream docs on 2026-09-15. The `oasa.*` rows and the `gen_ai.
 
 ### OASA ↔ FOCUS
 
-FOCUS 1.4 added token-economics columns; FOCUS 1.5 (Dec 2026 target) adds native token tracking and a Price Sheet dataset. OASA tracks those columns as they ratify.
+FOCUS 1.4 is mapped in the [OASA and FOCUS 1.4 mapping](docs/focus-mapping.md). FOCUS 1.5, ratified on 3 December 2026, is mapped in [OASA and FOCUS 1.5](docs/focus-1-5.md). Token counts stay in `ConsumedQuantity` and `ConsumedUnit`. Version 1.5 adds labels for those counts.
 
 | OASA | FOCUS |
 | --- | --- |

@@ -93,6 +93,7 @@ function checkPages(siteDir) {
   if (!pinned.includes('<strong>Version 0.1.3</strong>')) fail('0.1.3 page is not that specification');
   if (pinned.includes('<strong>Version 0.2.0</strong>')) fail('0.1.3 page includes the 0.2.0 text');
   if (!spec.includes('href="../focus-mapping/"')) fail('specification does not link the FOCUS mapping');
+  if (!spec.includes('href="../focus-1-5/"')) fail('specification does not link OASA and FOCUS 1.5');
   if (!spec.includes('https://github.com/onaro-io/agent-spend-attribution/blob/main/docs/research/attribution-identity-by-platform.md')) {
     fail('specification research link does not point at the repository');
   }
@@ -129,12 +130,41 @@ function checkPages(siteDir) {
   const focus = readPage(siteDir, join('focus-mapping', 'index.html'));
   if (!focus.includes('id="oasa--focus-14-mapping"')) fail('FOCUS mapping page is missing its heading');
   if (focus.includes('Meridian')) fail('FOCUS mapping page names Meridian');
+  if (!focus.includes('href="../focus-1-5/"')) fail('FOCUS 1.4 mapping does not link OASA and FOCUS 1.5');
+
+  const focus15 = readPage(siteDir, join('focus-1-5', 'index.html'));
+  if (!focus15.includes('id="oasa-and-focus-15"')) fail('FOCUS 1.5 page is missing its heading');
+  if (!focus15.includes('id="summary"')) fail('FOCUS 1.5 page is missing the summary');
+  if (!focus15.includes('id="crosswalk"')) fail('FOCUS 1.5 page is missing the crosswalk');
+  if (!focus15.includes('id="worked-example"')) fail('FOCUS 1.5 page is missing the worked example');
+  if (!focus15.includes('https://focus.finops.org/focus-1-5-release-scope/')) {
+    fail('FOCUS 1.5 page is missing its source');
+  }
+  if (focus15.includes('Meridian')) fail('FOCUS 1.5 page names Meridian');
+  if (focus15.includes('endorsed by')) fail('FOCUS 1.5 page claims an endorsement');
+  if (!focus15.includes('<title>OASA and FOCUS 1.5</title>')) fail('FOCUS 1.5 title changed');
+
+  const glossary = readPage(siteDir, join('glossary', 'index.html'));
+  if (!glossary.includes('id="glossary"')) fail('glossary page is missing its heading');
+  if (!glossary.includes('href="../focus-1-5/"')) fail('glossary does not link OASA and FOCUS 1.5');
+  if (glossary.includes('Meridian')) fail('glossary page names Meridian');
+
+  const home = readPage(siteDir, 'index.html');
+  if (!home.includes('href="focus-1-5/"')) fail('spec home does not link OASA and FOCUS 1.5');
+  if (!home.includes('href="glossary/"')) fail('spec home does not link the glossary');
+
+  const sitemap = readFileSync(join(siteDir, 'sitemap.xml'), 'utf8');
+  if (!sitemap.includes('https://oasaspec.org/focus-1-5/')) fail('sitemap omits OASA and FOCUS 1.5');
+  if (!sitemap.includes('https://oasaspec.org/glossary/')) fail('sitemap omits the glossary');
+  const llms = readFileSync(join(siteDir, 'llms.txt'), 'utf8');
+  if (!llms.includes('https://oasaspec.org/focus-1-5/')) fail('llms.txt omits OASA and FOCUS 1.5');
+  if (!llms.includes('## Glossary')) fail('llms.txt omits the glossary section');
 
   const contributing = readPage(siteDir, join('contributing', 'index.html'));
   if (!contributing.includes('href="mailto:hello@onaro.io"')) fail('contributing page is missing the contact address');
   if (!contributing.includes('id="contributing"')) fail('contributing page is missing its heading');
 
-  for (const page of [guide, record, focus, contributing]) {
+  for (const page of [guide, record, focus, focus15, glossary, contributing]) {
     if (!page.includes('OASA is maintained by <a href="https://www.onaro.io/">Onaro</a>.')) {
       fail('a page is missing the maintainer footer');
     }

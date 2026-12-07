@@ -105,7 +105,7 @@ Summary: 14 carried, 12 derived, 39 referenced. Nothing in FOCUS 1.4 Cost and Us
 
 ## 4. Token economics
 
-FOCUS 1.4 expresses token consumption through existing columns rather than token-specific ones: `ConsumedQuantity` with `ConsumedUnit` = Tokens, `PricingUnit` (e.g. 1M Tokens), and `SkuMeter` distinguishing input, output, cached-input and reasoning meters. FOCUS 1.5 (scheduled December 2026) is expected to add native token tracking and a Price Sheet dataset; this section will be revised when it ratifies.
+FOCUS 1.4 expresses token consumption through existing columns rather than token-specific ones: `ConsumedQuantity` with `ConsumedUnit` = Tokens, `PricingUnit` (e.g. 1M Tokens), and `SkuMeter` distinguishing input, output, cached-input and reasoning meters. FOCUS 1.5, ratified on 3 December 2026, keeps those counts and adds labels. The SKU Price dataset is a preview. The reading of that release is [OASA and FOCUS 1.5](focus-1-5.md).
 
 Consequences for the join:
 

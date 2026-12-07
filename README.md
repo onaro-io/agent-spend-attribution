@@ -14,7 +14,7 @@ OASA is that third layer. It defines a canonical record format that joins runtim
 
 **Read the spec: [SPEC.md](SPEC.md)** · Canonical HTML version: <https://www.onaro.io/spec>
 
-**Companion documents:** [OASA ↔ FOCUS 1.4 mapping](docs/focus-mapping.md) (draft 0.1): column-by-column join between FOCUS Cost and Usage / Invoice Detail and OASA records.
+**Companion documents:** [OASA and FOCUS 1.4 mapping](docs/focus-mapping.md) (draft 0.1): column-by-column join between FOCUS Cost and Usage / Invoice Detail and OASA records. [OASA and FOCUS 1.5](docs/focus-1-5.md): the 1.5 release scope read against OASA 0.2.0.
 
 ## What OASA is not
 
@@ -49,12 +49,13 @@ Mapping tables were verified against upstream documentation on 2026-09-15. OpenT
 
 Pinned version URLs do not change. `https://oasaspec.org/` renders the current specification. Version 0.1 was not committed in this repository, so its HTML remains on `www.onaro.io` until that text is added here.
 
-Schema files are served at their `$id` URLs, including `https://oasaspec.org/schema/0.1/oasa-record.schema.json` and `https://oasaspec.org/schema/0.1.3/oasa-record.schema.json`. The same site renders this specification, the [best-practices guide](docs/guides/attribution-best-practices.md), [The Agent Record](docs/guides/agent-record.md), the [FOCUS mapping](docs/focus-mapping.md), and [Contributing](docs/contributing.md). DNS, the other-domain forwards, and the `www.onaro.io` redirects are in [Schema hosting](docs/schema-hosting.md).
+Schema files are served at their `$id` URLs, including `https://oasaspec.org/schema/0.1/oasa-record.schema.json` and `https://oasaspec.org/schema/0.1.3/oasa-record.schema.json`. The same site renders this specification, the [best-practices guide](docs/guides/attribution-best-practices.md), [The Agent Record](docs/guides/agent-record.md), the [FOCUS 1.4 mapping](docs/focus-mapping.md), [OASA and FOCUS 1.5](docs/focus-1-5.md), the [glossary](docs/glossary.md), and [Contributing](docs/contributing.md). DNS, the other-domain forwards, and the `www.onaro.io` redirects are in [Schema hosting](docs/schema-hosting.md).
 
 ## Guides
 
 - [Attributing agent spend](docs/guides/attribution-best-practices.md) — which identity to use, the tag keys, what never goes in a tag, how to record provenance, and, for each platform, what to configure and what the bill can attribute.
 - [The Agent Record](docs/guides/agent-record.md) — best practices for owning and accounting for AI agents. Published at [oasaspec.org/agent-record](https://oasaspec.org/agent-record). Brian Diamond, CC BY 4.0.
+- [OASA and FOCUS 1.5](docs/focus-1-5.md) — how the FOCUS 1.5 release scope meets OASA 0.2.0. Published at [oasaspec.org/focus-1-5](https://oasaspec.org/focus-1-5/).
 
 ## Implementations
 
