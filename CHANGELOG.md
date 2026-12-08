@@ -31,6 +31,7 @@ Publishes the infrastructure draft from 2026-09-22 and the capacity metrics from
 ## Unreleased — editorial
 
 ### Added
+- [OASA and FOCUS 1.5](docs/focus-1-5.md) at `/focus-1-5/`, linked from the specification, the home page, and the guide list. [Glossary](docs/glossary.md) at `/glossary/`. `sitemap.xml` and `llms.txt` list the guides and the glossary. No schema change.
 - [The Agent Record](docs/guides/agent-record.md) at `/agent-record/`, linked from the home page and the site navigation. Brian Diamond, CC BY 4.0. No schema change.
 - README "Implementations" section, listing [oasa-otel-exporter](https://github.com/onaro-io/oasa-otel-exporter).
 - SPEC.md: the OpenTelemetry GenAI mapping table and the `otel-collector` `source_system` value point at oasa-otel-exporter.

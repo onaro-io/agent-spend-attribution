@@ -85,6 +85,18 @@ const PAGES = [
     title: 'OASA ↔ FOCUS 1.4 Mapping',
   },
   {
+    source: 'docs/focus-1-5.md',
+    pathname: '/focus-1-5/',
+    nav: 'focus15',
+    title: 'OASA and FOCUS 1.5',
+  },
+  {
+    source: 'docs/glossary.md',
+    pathname: '/glossary/',
+    nav: 'glossary',
+    title: 'Glossary',
+  },
+  {
     source: 'docs/contributing.md',
     pathname: '/contributing/',
     nav: 'contributing',
@@ -96,7 +108,9 @@ const NAV = [
   { id: 'spec', href: '/spec/', label: 'Specification' },
   { id: 'guide', href: '/guides/attribution-best-practices/', label: 'Best practices' },
   { id: 'record', href: '/agent-record/', label: 'Agent record' },
-  { id: 'focus', href: '/focus-mapping/', label: 'FOCUS mapping' },
+  { id: 'focus', href: '/focus-mapping/', label: 'FOCUS 1.4' },
+  { id: 'focus15', href: '/focus-1-5/', label: 'FOCUS 1.5' },
+  { id: 'glossary', href: '/glossary/', label: 'Glossary' },
   { id: 'contributing', href: '/contributing/', label: 'Contributing' },
 ];
 
@@ -162,9 +176,24 @@ function renderMarkdown(markdown, sourceRel, pagePath) {
       },
     },
   });
-  return parser.parse(markdown)
+  return labelTableCells(parser.parse(markdown)
     .replaceAll('<table>', '<div class="table-scroll"><table>')
-    .replaceAll('</table>', '</table></div>');
+    .replaceAll('</table>', '</table></div>'));
+}
+
+function labelTableCells(html) {
+  return html.replace(/<div class="table-scroll"><table>([\s\S]*?)<\/table><\/div>/g, (block, inner) => {
+    const heads = [...inner.matchAll(/<th>([\s\S]*?)<\/th>/g)].map((match) =>
+      escapeHtml(match[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim())
+    );
+    if (heads.length === 0) return block;
+    const labeled = inner.replace(/<tr>([\s\S]*?)<\/tr>/g, (row) => {
+      if (row.includes('<th>')) return row;
+      let index = 0;
+      return row.replace(/<td>/g, () => `<td data-label="${heads[index++] || ''}">`);
+    });
+    return `<div class="table-scroll"><table>${labeled}</table></div>`;
+  });
 }
 
 function versionHtml(page) {
@@ -235,7 +264,7 @@ function renderDocument(page, markdown = readFileSync(join(ROOT, page.source), '
   }).join('\n');
   const versions = page.spec ? versionHtml(page) : '';
   const homeGuide = page.pathname === '/'
-    ? `<p class="site-guide"><a href="${relativeUrl(page.pathname, '/agent-record/')}">The Agent Record</a></p>\n`
+    ? `<p class="site-guide"><a href="${relativeUrl(page.pathname, '/agent-record/')}">The Agent Record</a> · <a href="${relativeUrl(page.pathname, '/focus-1-5/')}">OASA and FOCUS 1.5</a> · <a href="${relativeUrl(page.pathname, '/glossary/')}">Glossary</a></p>\n`
     : '';
   const byline = meta.author ? `<p class="byline">${escapeHtml(meta.author)}</p>\n` : '';
   return `<!DOCTYPE html>
@@ -391,6 +420,29 @@ footer {
 .byline, .site-guide {
   font-family: "Segoe UI", system-ui, sans-serif;
 }
+@media (max-width: 48rem) {
+  .table-scroll { overflow-x: visible; }
+  table { min-width: 0; }
+  thead { display: none; }
+  tr {
+    display: block;
+    border-bottom: 1px solid var(--line);
+    padding: 0.75rem 0;
+  }
+  td {
+    display: block;
+    width: auto;
+    border-bottom: none;
+    padding: 0.35rem 0;
+  }
+  td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+}
 `;
 
 export function writePages(siteDir) {
@@ -428,5 +480,48 @@ export function writePages(siteDir) {
     writeFileSync(indexPath, renderDocument({ ...home, pathname: '/' }));
   }
   written.push('/');
+  writeFileSync(sitePath(siteDir, '/sitemap.xml'), sitemapXml());
+  writeFileSync(sitePath(siteDir, '/llms.txt'), llmsTxt());
+  written.push('/sitemap.xml', '/llms.txt');
   return written;
+}
+
+function publicPaths() {
+  const paths = ['/', ...PAGES.filter((page) => !page.pinned).map((page) => page.pathname)];
+  for (const version of HISTORICAL_VERSIONS) paths.push(version.pathname);
+  return paths;
+}
+
+function sitemapXml() {
+  const urls = publicPaths()
+    .map((pathname) => `  <url><loc>https://oasaspec.org${pathname}</loc></url>`)
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+function llmsTxt() {
+  const lines = [
+    '# OASA',
+    '',
+    '> Open Agent Spend Attribution. FOCUS standardizes the bill. OASA carries each line to an agent, an owner, a cost center, and the charge record a ledger books.',
+    '',
+    '## Guides',
+    '- [OASA and FOCUS 1.5](https://oasaspec.org/focus-1-5/): How the FOCUS 1.5 release scope meets OASA 0.2.0 fields.',
+    '- [Attributing agent spend](https://oasaspec.org/guides/attribution-best-practices/): Which identity to use, the tag keys, and what the bill can attribute.',
+    '- [The Agent Record](https://oasaspec.org/agent-record/): Best practices for owning and accounting for AI agents.',
+    '- [OASA and FOCUS 1.4 mapping](https://oasaspec.org/focus-mapping/): Column-by-column join between FOCUS 1.4 and OASA records.',
+    '',
+    '## Specification',
+    '- [Specification](https://oasaspec.org/spec/): Current OASA specification.',
+    '- [Specification 0.2.0](https://oasaspec.org/spec/v0.2.0/): Pinned 0.2.0 text.',
+    '',
+    '## Glossary',
+    '- [Glossary](https://oasaspec.org/glossary/): Agent, owner, cost center, model, token counts, requester, consumption currency, SKU Price, booking period, and journal line.',
+    '',
+    '## Optional',
+    '- [Contributing](https://oasaspec.org/contributing/): How to correct a mapping or propose a field.',
+    '- Sitemap: https://oasaspec.org/sitemap.xml',
+    '',
+  ];
+  return lines.join('\n');
 }
