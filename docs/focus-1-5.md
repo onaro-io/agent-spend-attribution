@@ -1,7 +1,9 @@
 # OASA and FOCUS 1.5
 
-**Status:** Companion to OASA 0.2.0 · 10 December 2026 · License CC BY 4.0
+**Status:** Companion to OASA 0.2.0 · 8 December 2026 · License CC BY 4.0
+
 **Source:** [FOCUS 1.5 release scope](https://focus.finops.org/focus-1-5-release-scope/), retrieved 7 December 2026
+
 **Schema read:** [OASA 0.2.0 record schema](../schema/0.2.0/oasa-record.schema.json) and the field tables in [SPEC.md](../SPEC.md)
 
 ## Contents

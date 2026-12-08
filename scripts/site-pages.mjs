@@ -176,9 +176,24 @@ function renderMarkdown(markdown, sourceRel, pagePath) {
       },
     },
   });
-  return parser.parse(markdown)
+  return labelTableCells(parser.parse(markdown)
     .replaceAll('<table>', '<div class="table-scroll"><table>')
-    .replaceAll('</table>', '</table></div>');
+    .replaceAll('</table>', '</table></div>'));
+}
+
+function labelTableCells(html) {
+  return html.replace(/<div class="table-scroll"><table>([\s\S]*?)<\/table><\/div>/g, (block, inner) => {
+    const heads = [...inner.matchAll(/<th>([\s\S]*?)<\/th>/g)].map((match) =>
+      escapeHtml(match[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim())
+    );
+    if (heads.length === 0) return block;
+    const labeled = inner.replace(/<tr>([\s\S]*?)<\/tr>/g, (row) => {
+      if (row.includes('<th>')) return row;
+      let index = 0;
+      return row.replace(/<td>/g, () => `<td data-label="${heads[index++] || ''}">`);
+    });
+    return `<div class="table-scroll"><table>${labeled}</table></div>`;
+  });
 }
 
 function versionHtml(page) {
@@ -404,6 +419,29 @@ footer {
 .date { white-space: nowrap; }
 .byline, .site-guide {
   font-family: "Segoe UI", system-ui, sans-serif;
+}
+@media (max-width: 48rem) {
+  .table-scroll { overflow-x: visible; }
+  table { min-width: 0; }
+  thead { display: none; }
+  tr {
+    display: block;
+    border-bottom: 1px solid var(--line);
+    padding: 0.75rem 0;
+  }
+  td {
+    display: block;
+    width: auto;
+    border-bottom: none;
+    padding: 0.35rem 0;
+  }
+  td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
 }
 `;
 
