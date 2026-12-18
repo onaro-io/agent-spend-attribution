@@ -5,6 +5,7 @@ on:
     paths:
       - 'schema/**'
       - 'SPEC.md'
+      - 'SPEC-0.3.0-draft.md'
       - 'docs/**'
       - 'scripts/publish-schema.mjs'
       - 'scripts/check-published-schema.mjs'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'schema/**'
       - 'SPEC.md'
+      - 'SPEC-0.3.0-draft.md'
       - 'docs/**'
       - 'scripts/publish-schema.mjs'
       - 'scripts/check-published-schema.mjs'

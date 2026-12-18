@@ -1,6 +1,6 @@
 # Glossary
 
-Terms used with [OASA and FOCUS 1.5](focus-1-5.md). Field names are the OASA 0.2.0 record. FOCUS facts are from the [FOCUS 1.5 release scope](https://focus.finops.org/focus-1-5-release-scope/), retrieved 7 December 2026.
+Terms used with [OASA and FOCUS 1.5](focus-1-5.md) and the [OASA 0.3.0 draft](../SPEC-0.3.0-draft.md). Field names are the OASA 0.2.0 record, plus the 0.3.0-draft fields named below. FOCUS facts are from the [FOCUS 1.5 release scope](https://focus.finops.org/focus-1-5-release-scope/), retrieved 7 December 2026.
 
 ## Contents
 
@@ -14,6 +14,9 @@ Terms used with [OASA and FOCUS 1.5](focus-1-5.md). Field names are the OASA 0.2
 8. [SKU Price](#sku-price)
 9. [Booking period](#booking-period)
 10. [Journal line](#journal-line)
+11. [Workload](#workload)
+12. [Pool cost](#pool-cost)
+13. [Quality gate](#quality-gate)
 
 ## Agent
 
@@ -54,6 +57,18 @@ OASA 0.2.0 has no booking-period field. `occurred_at` is when the event happened
 ## Journal line
 
 OASA 0.2.0 has no journal-line field. The charge record, `record_id` with `billed_cost`, `currency`, and `cost_center`, is the line a ledger books. A journal-line field is a candidate for the next OASA version.
+
+## Workload
+
+`workload_id` is the org-defined capability a task belongs to. It maps to `focus.workload.id`. `workflow_id` stays the pipeline or run sequence. The two fields are different facts. `workload_id` is in the [0.3.0 draft](../SPEC-0.3.0-draft.md). OASA 0.2.0 has `workflow_id` and no `workload_id`.
+
+## Pool cost
+
+A `pool_cost` record states what a pool costs for a period. The receiver computes a fully loaded rate and allocates it by rate × usage. Idle cost is derived: pool cost for the period minus allocated usage. It is not a producer field. `pool_cost` is its own record type in the [0.3.0 draft](../SPEC-0.3.0-draft.md), separate from `capacity`.
+
+## Quality gate
+
+`task_quality_bar_met` records whether a task passed its in-flight quality check (VEST Gate 1). `outcome_quality_bar_met` records whether the outcome passed post-delivery quality (VEST Gate 2). Both are optional booleans, absent when not evaluated. They are provisional in the [0.3.0 draft](../SPEC-0.3.0-draft.md) and track VEST v0.3.
 
 ---
 

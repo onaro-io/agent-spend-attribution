@@ -16,6 +16,8 @@ const REQUIRED = [
   'https://oasaspec.org/schema/0.1.3/oasa-batch.schema.json',
   'https://oasaspec.org/schema/0.2.0/oasa-record.schema.json',
   'https://oasaspec.org/schema/0.2.0/oasa-batch.schema.json',
+  'https://oasaspec.org/schema/0.3.0/oasa-record.schema.json',
+  'https://oasaspec.org/schema/0.3.0/oasa-batch.schema.json',
 ];
 
 function fail(message) {
@@ -84,6 +86,9 @@ function checkPages(siteDir) {
     if (page.includes('Meridian')) fail('specification page names Meridian');
   }
   if (!spec.includes('<strong>Version 0.2.0</strong>')) fail('current specification is not 0.2.0');
+  if (spec.includes('<strong>Version 0.3.0-draft</strong>')) fail('current specification includes the 0.3.0 draft text');
+  if (spec.includes('1.5 (scheduled)')) fail('current specification still calls FOCUS 1.5 scheduled');
+  if (!spec.includes('1.5 (ratified on 3 December 2026)')) fail('current specification does not say FOCUS 1.5 was ratified');
   if (!spec.includes('href="../schema/0.1/oasa-record.schema.json"')) {
     fail('specification does not link the 0.1 schema at its $id path');
   }
@@ -152,13 +157,26 @@ function checkPages(siteDir) {
   const home = readPage(siteDir, 'index.html');
   if (!home.includes('href="focus-1-5/"')) fail('spec home does not link OASA and FOCUS 1.5');
   if (!home.includes('href="glossary/"')) fail('spec home does not link the glossary');
+  if (!home.includes('href="spec/v0.3.0-draft/"')) fail('spec home does not link the 0.3.0 draft');
+  if (home.includes('1.5 (scheduled)')) fail('home page mapping table still calls FOCUS 1.5 scheduled');
+
+  const draft = readPage(siteDir, join('spec', 'v0.3.0-draft', 'index.html'));
+  if (!draft.includes('<strong>Version 0.3.0-draft</strong>')) fail('0.3.0 draft page is not that specification');
+  if (!draft.includes('id="record-schema-v030"')) fail('0.3.0 draft page is missing the 0.3.0 schema section');
+  if (!draft.includes('focus.task.id')) fail('0.3.0 draft page is missing the focus.task.id mapping');
+  if (!draft.includes('href="../../schema/0.3.0/oasa-record.schema.json"')) {
+    fail('0.3.0 draft page does not link the 0.3.0 schema at its $id path');
+  }
+  if (draft.includes('Meridian')) fail('0.3.0 draft page names Meridian');
 
   const sitemap = readFileSync(join(siteDir, 'sitemap.xml'), 'utf8');
   if (!sitemap.includes('https://oasaspec.org/focus-1-5/')) fail('sitemap omits OASA and FOCUS 1.5');
   if (!sitemap.includes('https://oasaspec.org/glossary/')) fail('sitemap omits the glossary');
+  if (!sitemap.includes('https://oasaspec.org/spec/v0.3.0-draft/')) fail('sitemap omits the 0.3.0 draft');
   const llms = readFileSync(join(siteDir, 'llms.txt'), 'utf8');
   if (!llms.includes('https://oasaspec.org/focus-1-5/')) fail('llms.txt omits OASA and FOCUS 1.5');
   if (!llms.includes('## Glossary')) fail('llms.txt omits the glossary section');
+  if (!llms.includes('https://oasaspec.org/spec/v0.3.0-draft/')) fail('llms.txt omits the 0.3.0 draft');
 
   const contributing = readPage(siteDir, join('contributing', 'index.html'));
   if (!contributing.includes('href="mailto:hello@onaro.io"')) fail('contributing page is missing the contact address');
