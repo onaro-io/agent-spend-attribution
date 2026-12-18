@@ -477,7 +477,7 @@ Adapters that send records in bulk wrap them in this header. Every record in `re
 
 ## Mapping tables
 
-Verified against upstream docs on 2026-09-15. The `oasa.*` rows and the `gen_ai.agent.id` row were revised on 2026-10-22, when the GenAI registry defined `gen_ai.agent.id` as a hosted agent resource id. OpenTelemetry GenAI conventions are still experimental and may drift; unmapped OASA fields are noted where no ratified equivalent exists. FOCUS token-economics columns track 1.4 (ratified) and 1.5 (scheduled). x402 V2 communicates requirements via `PAYMENT-REQUIRED` payloads (network, asset, amount, payTo).
+Verified against upstream docs on 2026-09-15. The `oasa.*` rows and the `gen_ai.agent.id` row were revised on 2026-10-22, when the GenAI registry defined `gen_ai.agent.id` as a hosted agent resource id. OpenTelemetry GenAI conventions are still experimental and may drift; unmapped OASA fields are noted where no ratified equivalent exists. FOCUS token-economics columns track 1.4 (ratified) and 1.5 (ratified on 3 December 2026). x402 V2 communicates requirements via `PAYMENT-REQUIRED` payloads (network, asset, amount, payTo).
 
 ### OASA ↔ OpenTelemetry GenAI
 

@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.3.0",
+  "record_id": "01a289e1-b400-71d8-8eb6-d8b108b439fe",
+  "record_type": "pool_cost",
+  "occurred_at": "2026-12-18T16:00:00Z",
+  "recorded_at": "2026-12-18T16:00:00Z",
+  "source_system": "finance-close",
+  "source_record_id": "pool-cost/pool-a/2026-12",
+  "currency": "USD",
+  "period_start": "2026-12-01T00:00:00Z",
+  "period_end": "2027-01-01T00:00:00Z",
+  "cost_category": "compute",
+  "amount": 18420.55,
+  "cost_source": "invoiced"
+}

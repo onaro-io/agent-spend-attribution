@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.3.0",
+  "record_id": "01a289ae-8288-7532-8207-8cb53896d9e1",
+  "record_type": "usage",
+  "occurred_at": "2026-12-18T15:04:05Z",
+  "recorded_at": "2026-12-18T15:04:06Z",
+  "source_system": "otel-collector",
+  "source_record_id": "4bf92f3577b34da6a3ce929d0e0e4736/00f067aa0ba902b7",
+  "currency": "USD",
+  "agent_id": "agent-support-47",
+  "task_id": "task-ticket-88421",
+  "workflow_id": "wf-support-triage",
+  "workload_id": "wl-customer-support",
+  "outcome_event_id": "out-ticket-88421",
+  "product_id": "prod-support-desk",
+  "provider": "openai",
+  "model": "gpt-4.1",
+  "operation": "chat",
+  "input_tokens": 1200,
+  "output_tokens": 340,
+  "cost_source": "measured"
+}

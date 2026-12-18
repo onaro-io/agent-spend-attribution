@@ -4,6 +4,25 @@ All notable changes to the Open Agent Spend Attribution (OASA) Specification.
 
 The specification is additive-only within a major version: fields are added, never renamed or removed, until a major version increment. `schema_version` inside a record changes only when the record format itself changes — a documentation or mapping revision does not move it.
 
+## [v0.3.0-draft] — 2026-12-18
+
+Draft alignment with VEST v0.3 and Total Cost of AI. Current published version remains 0.2.0. `schema_version` is `"0.3"` or `"0.3.0"` on a record that uses any of this. 0.2.0 records stay valid under the unchanged 0.2.0 schema.
+
+### Added
+- `workload_id`, the org-defined capability a task belongs to. Maps to `focus.workload.id`. `workflow_id` stays the pipeline or run sequence.
+- `product_id`, org-defined product identity. `product_line` stays a free-text label.
+- `upstream_outcome_id`, `outcome_status`.
+- Provisional quality-gate booleans `task_quality_bar_met` and `outcome_quality_bar_met`, optional, tracking VEST v0.3.
+- `record_type` value `pool_cost`. Requires `pool_id`, `period_start`, `period_end`, `cost_category`, `amount`, `currency`, and `cost_source`. Idle cost is derived by the receiver.
+- OpenTelemetry mappings `task_id` → `focus.task.id`, `outcome_event_id` → `focus.outcome.id`, `workload_id` → `focus.workload.id`. Existing `oasa.*` and `gen_ai.*` mappings stay. When both `oasa.*` and `focus.*` are sent for the same value, they must agree.
+- JSON Schema `$id` `https://oasaspec.org/schema/0.3.0/oasa-record.schema.json` and `https://oasaspec.org/schema/0.3.0/oasa-batch.schema.json`.
+- Draft records under `examples/0.3.0/`, including a `pool_cost` record and a usage record with task, outcome, and workload IDs.
+- Draft HTML at `/spec/v0.3.0-draft/`, linked from the home page. Glossary terms workload, pool cost, and quality gate.
+
+### Unchanged
+- No 0.2.0 field is renamed or removed. The 0.2.0 schema `$id` still serves the document published with that version.
+- oasaspec.org `/` and `/spec/` still render 0.2.0.
+
 ## [v0.2.0] — 2026-10-27
 
 Publishes the infrastructure draft from 2026-09-22 and the capacity metrics from [pull request 4](https://github.com/onaro-io/agent-spend-attribution/pull/4). Adds multiple external identities, owners, and a way to close an open mapping. `schema_version` is `"0.2"` or `"0.2.0"` on a record that uses any of this. 0.1.x records stay valid under the unchanged 0.1.3 schema.
@@ -29,6 +48,9 @@ Publishes the infrastructure draft from 2026-09-22 and the capacity metrics from
 - Consider a dedicated correction field instead of `tags.adjustment`. The 0.1.3 Attribution section names that tag on a correcting charge. `tags` is a free-form map and does not define the key.
 
 ## Unreleased — editorial
+
+### Changed
+- SPEC.md mapping-table note: FOCUS 1.5 is ratified on 3 December 2026. The home page had still said scheduled.
 
 ### Added
 - [OASA and FOCUS 1.5](docs/focus-1-5.md) at `/focus-1-5/`, linked from the specification, the home page, and the guide list. [Glossary](docs/glossary.md) at `/glossary/`. `sitemap.xml` and `llms.txt` list the guides and the glossary. No schema change.
@@ -113,6 +135,7 @@ Initial public draft.
 - Worked example across usage, charge, and settlement records.
 - Published under CC BY 4.0.
 
+[v0.3.0-draft]: https://oasaspec.org/spec/v0.3.0-draft/
 [v0.2.0]: https://oasaspec.org/spec/v0.2.0
 [v0.1.3]: https://oasaspec.org/spec/v0.1.3
 [v0.1.2]: https://oasaspec.org/spec/v0.1.2

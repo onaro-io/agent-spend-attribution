@@ -14,6 +14,7 @@ export const SCHEMA_BASE_URL = 'https://oasaspec.org/schema';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SPEC_PATH = join(ROOT, 'SPEC.md');
+const DRAFT_030_PATH = join(ROOT, 'SPEC-0.3.0-draft.md');
 const SCHEMA_DIR = join(ROOT, 'schema');
 
 const RECORD_SECTION = /^## Record schema v(\d+)\.(\d+)(?:\.(\d+))?\s*$/;
@@ -72,6 +73,7 @@ function typeToSchema(typeCell, field) {
   }
   if (t === 'integer') return { type: 'integer' };
   if (t === 'decimal') return { type: 'number' };
+  if (t === 'boolean') return { type: 'boolean' };
   const bounded = t.match(/^decimal \((\d+(?:\.\d+)?)[–-](\d+(?:\.\d+)?)\)$/);
   if (bounded) {
     return { type: 'number', minimum: Number(bounded[1]), maximum: Number(bounded[2]) };
@@ -565,6 +567,150 @@ export function buildV02Schemas(v01, additiveFields) {
   return { record, batch };
 }
 
+const V03_SESSION_FIELDS = ['workload_id', 'task_quality_bar_met', 'upstream_outcome_id'];
+const V03_OUTCOME_FIELDS = ['outcome_status', 'outcome_quality_bar_met'];
+const POOL_COST_ONLY_FIELDS = ['period_start', 'period_end', 'cost_category', 'amount'];
+const POOL_COST_REQUIRED = [
+  'pool_id',
+  'period_start',
+  'period_end',
+  'cost_category',
+  'amount',
+  'cost_source',
+];
+const POOL_COST_FORBIDDEN = [
+  ...AGENT_AND_SESSION_FIELDS,
+  ...V03_SESSION_FIELDS,
+  ...V03_OUTCOME_FIELDS,
+  'product_id',
+  'external_identities',
+  'owners',
+  ...GPU_FIELDS,
+  'input_tokens',
+  'output_tokens',
+  'cached_tokens',
+  'reasoning_tokens',
+  'units_consumed',
+  'request_count',
+  'list_cost',
+  'billed_cost',
+  'effective_cost',
+];
+
+export function parseAdditive03(text) {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => l === '## Record schema v0.3.0');
+  if (start < 0) throw new Error('SPEC-0.3.0-draft.md: "## Record schema v0.3.0" section not found');
+  const end = sectionEnd(lines, start, (l) => l.startsWith('## '));
+  const fields = [];
+  let inTable = false;
+  for (let i = start + 1; i < end; i++) {
+    if (lines[i].startsWith('| Field | Type |')) {
+      inTable = true;
+      continue;
+    }
+    if (inTable && (lines[i].trim() === '' || lines[i].startsWith('#'))) {
+      inTable = false;
+      continue;
+    }
+    if (!inTable || !lines[i].startsWith('| `')) continue;
+    const cells = splitRow(lines[i]);
+    const field = unquote(cells[0]);
+    if (!field) continue;
+    fields.push({
+      field,
+      type: cells[1],
+      description: cleanDescription(cells[3] ?? ''),
+    });
+  }
+  if (!fields.some((f) => f.field === 'workload_id')) {
+    throw new Error('SPEC-0.3.0-draft.md: 0.3 section is missing workload_id');
+  }
+  if (!fields.some((f) => f.field === 'amount')) {
+    throw new Error('SPEC-0.3.0-draft.md: 0.3 section is missing amount');
+  }
+  return fields;
+}
+
+function v03Constraints() {
+  return [
+    {
+      if: {
+        type: 'object',
+        required: ['record_type'],
+        properties: { record_type: { const: 'capacity' } },
+      },
+      then: { not: { anyOf: [...V03_SESSION_FIELDS, ...V03_OUTCOME_FIELDS, 'product_id'].map(present) } },
+    },
+    {
+      if: {
+        type: 'object',
+        required: ['record_type'],
+        properties: { record_type: { const: 'pool_cost' } },
+      },
+      then: {
+        allOf: [
+          requireFields(POOL_COST_REQUIRED),
+          { not: { anyOf: POOL_COST_FORBIDDEN.map(present) } },
+        ],
+      },
+    },
+    {
+      if: {
+        type: 'object',
+        required: ['record_type'],
+        properties: { record_type: { not: { const: 'pool_cost' } } },
+      },
+      then: { not: { anyOf: POOL_COST_ONLY_FIELDS.map(present) } },
+    },
+    {
+      if: {
+        type: 'object',
+        required: ['record_type'],
+        properties: { record_type: { const: 'mapping' } },
+      },
+      then: { not: { anyOf: [...V03_SESSION_FIELDS, ...V03_OUTCOME_FIELDS].map(present) } },
+    },
+  ];
+}
+
+export function buildV03Schemas(v02, additiveFields) {
+  const record = structuredClone(v02.record);
+  const batch = structuredClone(v02.batch);
+  const base = `${SCHEMA_BASE_URL}/0.3.0`;
+  record.$id = `${base}/oasa-record.schema.json`;
+  record.title = 'OASA record (schema_version 0.3.0)';
+  record.description =
+    'One Open Agent Spend Attribution 0.3.0-draft record. Envelope fields are required. ' +
+    'A record that uses only 0.2 fields stays on schema_version 0.2 and the 0.2.0 schema. ' +
+    'Generated from SPEC-0.3.0-draft.md by scripts/generate-schema.mjs; do not edit by hand.';
+  record.properties.schema_version.pattern = '^0\\.3(\\.0)?$';
+  record.properties.schema_version.description =
+    'Schema version string; "0.3" or "0.3.0" when the record uses a 0.3 feature.';
+  record.properties.record_type.enum = [...record.properties.record_type.enum, 'pool_cost'];
+  record.properties.record_type.description =
+    `${record.properties.record_type.description} pool_cost is what a pool costs for a period.`;
+
+  for (const f of additiveFields) {
+    if (record.properties[f.field]) throw new Error(`0.3 field ${f.field} already exists on the 0.2 schema`);
+    record.properties[f.field] = {
+      description: f.description,
+      ...additiveType(f.type, f.field),
+    };
+  }
+  record.allOf = [...(record.allOf ?? []), ...v03Constraints()];
+
+  batch.$id = `${base}/oasa-batch.schema.json`;
+  batch.title = 'OASA batch (schema_version 0.3.0)';
+  batch.description =
+    'A batch header plus an array of OASA 0.3.0-draft records, for adapters that send records in bulk. ' +
+    'Generated from SPEC-0.3.0-draft.md by scripts/generate-schema.mjs; do not edit by hand.';
+  batch.properties.schema_version.pattern = '^0\\.3(\\.0)?$';
+  batch.properties.schema_version.description =
+    'Schema version of the records in the batch; "0.3" or "0.3.0".';
+  return { record, batch };
+}
+
 export function serialize(schema) {
   return JSON.stringify(schema, null, 2) + '\n';
 }
@@ -593,11 +739,17 @@ function main() {
   const v02Dir = join(SCHEMA_DIR, '0.2.0');
   const additive = parseAdditive(text);
   const v02 = buildV02Schemas({ record, batch }, additive);
+  const draftText = readFileSync(DRAFT_030_PATH, 'utf8');
+  const additive03 = parseAdditive03(draftText);
+  const v03 = buildV03Schemas(v02, additive03);
+  const v03Dir = join(SCHEMA_DIR, '0.3.0');
   const outputs = [
     [dir, relDir, 'oasa-record.schema.json', serialize(record)],
     [dir, relDir, 'oasa-batch.schema.json', serialize(batch)],
     [v02Dir, 'schema/0.2.0', 'oasa-record.schema.json', serialize(v02.record)],
     [v02Dir, 'schema/0.2.0', 'oasa-batch.schema.json', serialize(v02.batch)],
+    [v03Dir, 'schema/0.3.0', 'oasa-record.schema.json', serialize(v03.record)],
+    [v03Dir, 'schema/0.3.0', 'oasa-batch.schema.json', serialize(v03.batch)],
   ];
 
   if (check) {
@@ -622,9 +774,14 @@ function main() {
       drift = true;
       console.error('schema/0.1.3/oasa-record.schema.json contains 0.2 fields.');
     }
+    const current02 = readOrEmpty(join(SCHEMA_DIR, '0.2.0', 'oasa-record.schema.json'));
+    if (current02.includes('"pool_cost"') || current02.includes('"workload_id"')) {
+      drift = true;
+      console.error('schema/0.2.0/oasa-record.schema.json contains 0.3 fields.');
+    }
     if (drift) process.exit(1);
     const fieldCount = spec.groups.reduce((n, g) => n + g.fields.length, 0);
-    console.log(`Schema matches SPEC.md (${spec.groups.length} groups, ${fieldCount} record fields, ${spec.batchFields.length} batch fields). ${relDir} is ${spec.documentVersion}. schema/0.2.0 adds ${additive.length} fields. The published 0.1 schema is unchanged.`);
+    console.log(`Schema matches SPEC.md (${spec.groups.length} groups, ${fieldCount} record fields, ${spec.batchFields.length} batch fields). ${relDir} is ${spec.documentVersion}. schema/0.2.0 adds ${additive.length} fields. schema/0.3.0 adds ${additive03.length} fields. The published 0.1 schema is unchanged.`);
     return;
   }
 

@@ -442,7 +442,104 @@ function checkResolve(name, group) {
   fail(`${label}: no resolution check for this directory`);
 }
 
+function runV03() {
+  const dir = join(ROOT, 'examples', '0.3.0');
+  const recordSchema03 = readJson(join(ROOT, 'schema', '0.3.0', 'oasa-record.schema.json'));
+  const batchSchema03 = readJson(join(ROOT, 'schema', '0.3.0', 'oasa-batch.schema.json'));
+  if (recordSchema03.$id !== 'https://oasaspec.org/schema/0.3.0/oasa-record.schema.json') {
+    fail(`0.3.0 record schema $id is ${recordSchema03.$id}`);
+  }
+  if (batchSchema03.$id !== 'https://oasaspec.org/schema/0.3.0/oasa-batch.schema.json') {
+    fail(`0.3.0 batch schema $id is ${batchSchema03.$id}`);
+  }
+  const ajv03 = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv03);
+  ajv03.addSchema(recordSchema03);
+  const validate03 = ajv03.getSchema(recordSchema03.$id);
+  const validateBatch03 = ajv03.compile(batchSchema03);
+
+  const readDir = (name) => {
+    const folder = join(dir, name);
+    return readdirSync(folder).filter((f) => f.endsWith('.json')).sort().map((f) => ({
+      file: `examples/0.3.0/${name}/${f}`,
+      record: readJson(join(folder, f)),
+    }));
+  };
+
+  const valid = readDir('valid');
+  const invalid = readDir('invalid');
+  const semantic = readDir('semantic');
+  for (const { file, record } of valid) {
+    if (!validate03(record)) {
+      fail(`${file}: ${describe(validate03.errors)}`);
+      continue;
+    }
+    const expectedId = deterministicRecordId(record.occurred_at, record.source_record_id);
+    if (record.record_id !== expectedId) {
+      fail(`${file}: record_id ${record.record_id} is not the deterministic ID ${expectedId}`);
+      continue;
+    }
+    const issues = [...singleRecordIssues(record), ...poolCostIssues(record)];
+    if (issues.length) {
+      fail(`${file}: ${issues.join(', ')}`);
+      continue;
+    }
+    console.log(`ok   ${file}`);
+  }
+  if (!valid.some((item) => item.record.record_type === 'pool_cost')) {
+    fail('0.3.0 fixtures are missing a pool_cost record');
+  }
+  if (!valid.some((item) => item.record.task_id && item.record.outcome_event_id && item.record.workload_id)) {
+    fail('0.3.0 fixtures are missing a usage record with task, outcome, and workload IDs');
+  }
+
+  for (const { file, record } of invalid) {
+    if (validate03(record)) fail(`${file}: schema accepted an invalid record`);
+    else console.log(`ok   rejects ${file}`);
+  }
+
+  for (const { file, record } of semantic) {
+    if (!validate03(record)) {
+      fail(`${file}: schema rejected a semantic fixture: ${describe(validate03.errors)}`);
+      continue;
+    }
+    const issues = [...singleRecordIssues(record), ...poolCostIssues(record)];
+    if (issues.length === 0) fail(`${file}: semantic fixture has no cross-field issue`);
+    else console.log(`ok   semantic ${file}: ${issues.join(', ')}`);
+  }
+
+  const batch = {
+    schema_version: '0.3.0',
+    source_system: 'examples',
+    emitted_at: '2026-12-18T20:00:00Z',
+    count: valid.length,
+    records: valid.map((item) => item.record),
+  };
+  if (!validateBatch03(batch)) fail(`0.3.0 batch: ${describe(validateBatch03.errors)}`);
+  else console.log(`ok   0.3.0 batch of ${valid.length} valid records`);
+
+  const recordSchema02 = readJson(join(ROOT, 'schema', '0.2.0', 'oasa-record.schema.json'));
+  const ajv02 = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv02);
+  const validate02 = ajv02.compile(recordSchema02);
+  for (const { file, record } of valid) {
+    if (validate02(record)) fail(`0.2.0 schema accepted ${file}`);
+    else console.log(`ok   0.2.0 schema rejects ${file}`);
+  }
+}
+
+function poolCostIssues(record) {
+  const issues = [];
+  if (record.record_type === 'pool_cost' && record.period_start && record.period_end) {
+    if (Date.parse(record.period_end) <= Date.parse(record.period_start)) {
+      issues.push('period_end is not later than period_start');
+    }
+  }
+  return issues;
+}
+
 runV02();
+runV03();
 
 if (failures > 0) {
   console.error(`\n${failures} validation failure(s).`);

@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.3",
+  "record_id": "01a289b3-ed40-743e-b12e-b131745fe9f6",
+  "record_type": "usage",
+  "occurred_at": "2026-12-18T15:10:00Z",
+  "recorded_at": "2026-12-18T15:10:01Z",
+  "source_system": "conformance",
+  "source_record_id": "usage/quality-gates",
+  "currency": "USD",
+  "task_id": "task-ticket-88421",
+  "workload_id": "wl-customer-support",
+  "outcome_event_id": "out-ticket-88421",
+  "task_quality_bar_met": true,
+  "outcome_quality_bar_met": false,
+  "outcome_status": "verified",
+  "upstream_outcome_id": "out-lead-2201"
+}

@@ -66,6 +66,16 @@ const PAGES = [
     date: '2026-10-27',
   },
   {
+    source: 'SPEC-0.3.0-draft.md',
+    pathname: '/spec/v0.3.0-draft/',
+    nav: 'spec',
+    title: 'Open Agent Spend Attribution (OASA) Specification 0.3.0-draft',
+    spec: true,
+    draft: true,
+    version: '0.3.0-draft',
+    date: '2026-12-18',
+  },
+  {
     source: 'docs/guides/attribution-best-practices.md',
     pathname: '/guides/attribution-best-practices/',
     nav: 'guide',
@@ -122,6 +132,9 @@ const PUBLISHED = new Map([
   ['schema/0.1.3/oasa-batch.schema.json', '/schema/0.1.3/oasa-batch.schema.json'],
   ['schema/0.2.0/oasa-record.schema.json', '/schema/0.2.0/oasa-record.schema.json'],
   ['schema/0.2.0/oasa-batch.schema.json', '/schema/0.2.0/oasa-batch.schema.json'],
+  ['schema/0.3.0/oasa-record.schema.json', '/schema/0.3.0/oasa-record.schema.json'],
+  ['schema/0.3.0/oasa-batch.schema.json', '/schema/0.3.0/oasa-batch.schema.json'],
+  ['SPEC-0.3.0-draft.md', '/spec/v0.3.0-draft/'],
 ]);
 
 function sitePath(siteDir, pathname) {
@@ -264,7 +277,7 @@ function renderDocument(page, markdown = readFileSync(join(ROOT, page.source), '
   }).join('\n');
   const versions = page.spec ? versionHtml(page) : '';
   const homeGuide = page.pathname === '/'
-    ? `<p class="site-guide"><a href="${relativeUrl(page.pathname, '/agent-record/')}">The Agent Record</a> · <a href="${relativeUrl(page.pathname, '/focus-1-5/')}">OASA and FOCUS 1.5</a> · <a href="${relativeUrl(page.pathname, '/glossary/')}">Glossary</a></p>\n`
+    ? `<p class="site-guide"><a href="${relativeUrl(page.pathname, '/agent-record/')}">The Agent Record</a> · <a href="${relativeUrl(page.pathname, '/focus-1-5/')}">OASA and FOCUS 1.5</a> · <a href="${relativeUrl(page.pathname, '/glossary/')}">Glossary</a> · <a href="${relativeUrl(page.pathname, '/spec/v0.3.0-draft/')}">Draft 0.3.0</a></p>\n`
     : '';
   const byline = meta.author ? `<p class="byline">${escapeHtml(meta.author)}</p>\n` : '';
   return `<!DOCTYPE html>
@@ -514,9 +527,10 @@ function llmsTxt() {
     '## Specification',
     '- [Specification](https://oasaspec.org/spec/): Current OASA specification.',
     '- [Specification 0.2.0](https://oasaspec.org/spec/v0.2.0/): Pinned 0.2.0 text.',
+    '- [Specification 0.3.0-draft](https://oasaspec.org/spec/v0.3.0-draft/): Draft 0.3.0. Current remains 0.2.0.',
     '',
     '## Glossary',
-    '- [Glossary](https://oasaspec.org/glossary/): Agent, owner, cost center, model, token counts, requester, consumption currency, SKU Price, booking period, and journal line.',
+    '- [Glossary](https://oasaspec.org/glossary/): Agent, owner, cost center, model, token counts, requester, consumption currency, SKU Price, booking period, journal line, workload, pool cost, and quality gate.',
     '',
     '## Optional',
     '- [Contributing](https://oasaspec.org/contributing/): How to correct a mapping or propose a field.',
